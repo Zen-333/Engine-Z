@@ -86,7 +86,7 @@ namespace EngineZ
 			const char* pBasePath = SDL_GetBasePath();
 			if(pBasePath == nullptr)
 			{
-				LogError(SDL_GetError());
+				Log(ELogState::Error, SDL_GetError());
 				return nullptr;
 			}
 
@@ -96,7 +96,7 @@ namespace EngineZ
 			void* pCode = SDL_LoadFile(Path.c_str(), &CodeSize);
 			if(pCode == nullptr)
 			{
-				LogError(SDL_GetError());
+				Log(ELogState::Error, SDL_GetError());
 				return nullptr;
 			}
 
@@ -112,7 +112,7 @@ namespace EngineZ
 
 			if(pShader == nullptr)
 			{
-				LogError(SDL_GetError());
+				Log(ELogState::Error, SDL_GetError());
 				return nullptr;
 			}
 
@@ -151,7 +151,7 @@ namespace EngineZ
 		m_pGraphicsPipeline = nullptr;
 		m_pVertexBuffer = nullptr;
 		m_pTransferBuffer = nullptr;
-		Log("SDL GPU Device destroyed");
+		Log(ELogState::Info, "SDL GPU Device destroyed");
 	}
 
 	// ---- OVERRIDES ----
@@ -167,7 +167,7 @@ namespace EngineZ
 
 		if(m_pCommandBuffer == nullptr)
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			return false;
 		}
 
@@ -177,7 +177,7 @@ namespace EngineZ
 
 		if(!SDL_WaitAndAcquireGPUSwapchainTexture(m_pCommandBuffer, m_pWindow, &pSwapChainTexture, &Width, &Height))
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			SDL_SubmitGPUCommandBuffer(m_pCommandBuffer);
 			m_pCommandBuffer = nullptr;
 			return false;
@@ -200,7 +200,7 @@ namespace EngineZ
 
 		if(m_pRenderPass == nullptr)
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			SDL_SubmitGPUCommandBuffer(m_pCommandBuffer);
 			m_pCommandBuffer = nullptr;
 			return false;
@@ -253,21 +253,21 @@ namespace EngineZ
 		SDL_GPUDevice* pDevice = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, bIsDebugMode, nullptr);
 		if(pDevice == nullptr)
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			return nullptr;
 		}
 
 		SDL_Window* pWindowHandle = MainWindow.GetSDLWindow();
 		if(!SDL_ClaimWindowForGPUDevice(pDevice, pWindowHandle))
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			SDL_DestroyGPUDevice(pDevice);
 			return nullptr;
 		}
 
-		Log("SDL GPU Device created");
-		Log(std::string("GPU driver: ") + SDL_GetGPUDeviceDriver(pDevice));
-		Log("Shader formats: " + ShaderFormatsToString(SDL_GetGPUShaderFormats(pDevice)));
+		Log(ELogState::Info, "SDL GPU Device created");
+		Log(ELogState::Info, std::string("GPU driver: ") + SDL_GetGPUDeviceDriver(pDevice));
+		Log(ELogState::Info, "Shader formats: " + ShaderFormatsToString(SDL_GetGPUShaderFormats(pDevice)));
 
 		auto pNewDevice = std::make_unique<SDLGPUDevice>(pDevice, pWindowHandle);
 
@@ -280,7 +280,7 @@ namespace EngineZ
 			return nullptr;
 		}
 
-		Log("Vertex buffer and shaders created");
+		Log(ELogState::Info, "Vertex buffer and shaders created");
 		return pNewDevice;
 	}
 
@@ -294,7 +294,7 @@ namespace EngineZ
 		m_pVertexBuffer = SDL_CreateGPUBuffer(m_pDevice, &VertexBufferInfo);
 		if(m_pVertexBuffer == nullptr)
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			return false;
 		}
 
@@ -304,14 +304,14 @@ namespace EngineZ
 		m_pTransferBuffer = SDL_CreateGPUTransferBuffer(m_pDevice, &TransferInfo);
 		if(m_pTransferBuffer == nullptr)
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			return false;
 		}
 
 		void* pData = SDL_MapGPUTransferBuffer(m_pDevice, m_pTransferBuffer, false);
 		if(pData == nullptr)
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			return false;
 		}
 		SDL_memcpy(pData, TRIANGLE_VERTICES.data(), TRIANGLE_DATA_SIZE);
@@ -321,14 +321,14 @@ namespace EngineZ
 		SDL_GPUCommandBuffer* pCommandBuffer = SDL_AcquireGPUCommandBuffer(m_pDevice);
 		if(pCommandBuffer == nullptr)
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			return false;
 		}
 
 		SDL_GPUCopyPass* pCopyPass = SDL_BeginGPUCopyPass(pCommandBuffer);
 		if(pCopyPass == nullptr)
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			SDL_CancelGPUCommandBuffer(pCommandBuffer);
 			return false;
 		}
@@ -350,7 +350,7 @@ namespace EngineZ
 
 		if(!SDL_SubmitGPUCommandBuffer(pCommandBuffer))
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			return false;
 		}
 		SDL_ReleaseGPUTransferBuffer(m_pDevice, m_pTransferBuffer);
@@ -411,7 +411,7 @@ namespace EngineZ
 
 		if(m_pGraphicsPipeline == nullptr)
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			return false;
 		}
 

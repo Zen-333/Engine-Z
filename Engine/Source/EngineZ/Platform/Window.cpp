@@ -10,7 +10,7 @@ namespace EngineZ
 	{
 		if(!SDL_Init(SDL_INIT_VIDEO))
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			m_bShouldClose = true;
 			return;
 		}
@@ -19,12 +19,12 @@ namespace EngineZ
 		m_pWindow = SDL_CreateWindow(WindowTitle, Width, Height, WindowFlags);
 		if(m_pWindow == nullptr)
 		{
-			LogError(SDL_GetError());
+			Log(ELogState::Error, SDL_GetError());
 			m_bShouldClose = true;
 			return;
 		}
 
-		Log("SDL Window created");
+		Log(ELogState::Info, "SDL Window created");
 	}
 
 	Window::~Window()
@@ -36,7 +36,7 @@ namespace EngineZ
 		}
 		SDL_Quit();
 
-		Log("SDL Window destroyed");
+		Log(ELogState::Info, "SDL Window destroyed");
 	}
 
 	void Window::PollEvents()

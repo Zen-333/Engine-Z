@@ -8,11 +8,12 @@
 int main()
 {
 	#ifdef NDEBUG
-		EngineZ::Log("Build: Release");
+		EngineZ::Log(EngineZ::ELogState::Info, "Build: Release");
 	#else
-		EngineZ::Log("Build: Debug");
+		EngineZ::Log(EngineZ::ELogState::Info, "Build: Debug");
 	#endif
 
+	EngineZ::Log(EngineZ::ELogState::Info, "Testing");
 	EngineZ::Window MainWindow("Sandbox Game", 640, 480);
 	EngineZ::Renderer MainRenderer(MainWindow);
 
