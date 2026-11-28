@@ -13,7 +13,6 @@ int main()
 		EngineZ::Log(EngineZ::ELogState::Info, "Build: Debug");
 	#endif
 
-	EngineZ::Log(EngineZ::ELogState::Info, "Testing");
 	EngineZ::Window MainWindow("Sandbox Game", 640, 480);
 	EngineZ::Renderer MainRenderer(MainWindow);
 
