@@ -1,6 +1,7 @@
 #include <EngineZ/Core/Log.h>
 #include <EngineZ/Platform/Window.h>
 #include <EngineZ/Renderer/Renderer.h>
+#include <EngineZ/Renderer/Colour.h>
 
 #include <chrono>
 #include <thread>
@@ -10,11 +11,12 @@ using EngineZ::Log;
 
 int main()
 {
-	#ifdef NDEBUG
-		Log(ELogState::Info, "Build: Release");
-	#else
-		Log(ELogState::Info, "Build: Debug");
-	#endif
+
+#ifdef NDEBUG
+	Log(ELogState::Info, "Build: Release");
+#else
+	Log(ELogState::Info, "Build: Debug");
+#endif
 
 	Log(ELogState::Warning, "Warning Test");
 	Log(ELogState::Error, "Error Test");

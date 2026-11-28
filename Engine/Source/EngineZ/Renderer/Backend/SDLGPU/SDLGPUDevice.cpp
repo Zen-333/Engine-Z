@@ -2,6 +2,7 @@
 
 #include <EngineZ/Core/Log.h>
 #include <EngineZ/Platform/Window.h>
+#include <EngineZ/Renderer/Colour.h>
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_gpu.h>
@@ -156,7 +157,7 @@ namespace EngineZ
 
 	// ---- OVERRIDES ----
 
-	bool SDLGPUDevice::BeginFrame(const Color ClearColor)
+	bool SDLGPUDevice::BeginFrame(const Colour ClearColour)
 	{
 		// TODO: the picture freezes while a window border is held (Windows runs its own loop). 
 		// Fix later with SDL_AddEventWatch and SDL_EVENT_WINDOW_EXPOSED when the engine owns the main loop.
@@ -191,7 +192,7 @@ namespace EngineZ
 		}
 
 		SDL_GPUColorTargetInfo ColorTargetInfo{};
-		ColorTargetInfo.clear_color = { ClearColor.R, ClearColor.G, ClearColor.B, ClearColor.A };
+		ColorTargetInfo.clear_color = { ClearColour.R, ClearColour.G, ClearColour.B, ClearColour.A };
 		ColorTargetInfo.load_op = SDL_GPU_LOADOP_CLEAR;
 		ColorTargetInfo.store_op = SDL_GPU_STOREOP_STORE;
 		ColorTargetInfo.texture = pSwapChainTexture;

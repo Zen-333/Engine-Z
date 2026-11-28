@@ -4,15 +4,8 @@
 
 namespace EngineZ
 {
-	struct Color
-	{
-		float R = 0.0f;
-		float G = 0.0f;
-		float B = 0.0f;
-		float A = 0.0f;
-	};
-
 	class Window;
+	struct Colour;
 
 	class IGraphicsDevice
 	{
@@ -22,7 +15,7 @@ namespace EngineZ
 
 		/// @return True when there is something to draw into. False when the window is minimised or the frame failed.
 		/// @note When this returns false, EndFrame is still safe to call and does nothing.
-		[[nodiscard]] virtual bool BeginFrame(const Color ClearColor) = 0;
+		[[nodiscard]] virtual bool BeginFrame(const Colour ClearColor) = 0;
 		virtual void EndFrame() = 0;
 		virtual void DrawTestTriangle() = 0;
 	};

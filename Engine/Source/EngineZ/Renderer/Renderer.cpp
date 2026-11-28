@@ -1,5 +1,7 @@
 #include <EngineZ/Renderer/Renderer.h>
 
+#include <EngineZ/Renderer/Colour.h>
+
 namespace EngineZ
 {
 	Renderer::Renderer(Window& MainWindow) : m_pDevice(CreateGraphicsDevice(MainWindow))
@@ -11,14 +13,14 @@ namespace EngineZ
 		return m_pDevice != nullptr;
 	}
 
-	bool Renderer::BeginFrame(const Color ClearColor)
+	bool Renderer::BeginFrame(const Colour ClearColour)
 	{
 		if(m_pDevice == nullptr)
 		{
 			return false;
 		}
 
-		return m_pDevice->BeginFrame(ClearColor);
+		return m_pDevice->BeginFrame(ClearColour);
 	}
 
 	void Renderer::EndFrame()
