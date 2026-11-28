@@ -5,6 +5,16 @@
 #include <iostream>
 #include <string>
 
+#ifdef _WIN32
+	#ifndef NOMINMAX
+		#define NOMINMAX
+	#endif
+	#ifndef WIN32_LEAN_AND_MEAN
+		#define WIN32_LEAN_AND_MEAN
+	#endif
+	#include <windows.h>
+#endif
+
 namespace EngineZ
 {
 	namespace
@@ -13,6 +23,12 @@ namespace EngineZ
 		const std::string& ENGINE_FOLDER_NAME = "EngineZ";
 		constexpr std::string_view GAME_LABEL = "Game";
 		constexpr std::string_view ENGINE_LABEL = "EngineZ";
+
+		struct SavedColors
+		{
+			bool IsSaved = false;
+			unsigned short Attributes = 0;
+		};
 
 		// The last matching folder wins, so a repo cloned into a folder called Games still labels engine files right
 		std::string_view GetOriginName(const std::string_view FilePath)
@@ -59,20 +75,87 @@ namespace EngineZ
 			return "Unknown";
 		}
 
+#ifdef _WIN32
+		WORD GetStateColor(const ELogState LogState)
+		{
+			switch (LogState)
+			{
+			case ELogState::Info:
+				return static_cast<WORD>(FOREGROUND_GREEN | FOREGROUND_INTENSITY);
+			case ELogState::Warning:
+				return static_cast<WORD>(FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_INTENSITY);
+			case ELogState::Error:
+			case ELogState::Fatal:
+				return static_cast<WORD>(FOREGROUND_RED | FOREGROUND_INTENSITY);
+			}
+
+			return static_cast<WORD>(FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE);
+		}
+
+		// Returns the console colours from before, so ResetLogColor can put them back
+		SavedColors SetLogColor(const ELogState LogState)
+		{
+			SavedColors Saved;
+			const HANDLE ConsoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+
+			CONSOLE_SCREEN_BUFFER_INFO ConsoleInfo;
+			if(!GetConsoleScreenBufferInfo(ConsoleHandle, &ConsoleInfo))
+			{
+				// Output goes to a file or a pipe, not a console, so there is nothing to colour
+				return Saved;
+			}
+
+			Saved.IsSaved = true;
+			Saved.Attributes = ConsoleInfo.wAttributes;
+
+			// Keep the background the user already has, only the text colour changes
+			const WORD Background = static_cast<WORD>(ConsoleInfo.wAttributes &
+				(BACKGROUND_BLUE | BACKGROUND_GREEN | BACKGROUND_RED | BACKGROUND_INTENSITY));
+			SetConsoleTextAttribute(ConsoleHandle, static_cast<WORD>(GetStateColor(LogState) | Background));
+
+			return Saved;
+		}
+
+		void ResetLogColor(const SavedColors& Saved)
+		{
+			if(!Saved.IsSaved)
+			{
+				return;
+			}
+
+			SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), Saved.Attributes);
+		}
+
+#else
+		// Colours are Windows only for now
+		SavedColors SetLogColor(const ELogState)
+		{
+			return SavedColors();
+		}
+
+		void ResetLogColor(const SavedColors&)
+		{
+		}
+#endif
+
 	}
 
 	void Log(const ELogState LogState, const std::string_view Message, const std::source_location& Location)
 	{
+		const SavedColors Saved = SetLogColor(LogState);
 		const std::string FileName = GetFileName(Location.file_name());
 		const std::string_view OriginFolder = GetOriginName(Location.file_name());
+		const std::string_view State = GetStateName(LogState);
 
-		std::string_view State = GetStateName(LogState);
+		SetLogColor(LogState);
 
 		std::cout << "[" << OriginFolder << " - " <<
 			State << " - " <<
 			FileName << " - " <<
 			Location.line() << "] " <<
 			Message << std::endl;
-	}
 
+		ResetLogColor(Saved);
+
+	}
 }

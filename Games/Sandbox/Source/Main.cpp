@@ -5,13 +5,19 @@
 #include <chrono>
 #include <thread>
 
+using EngineZ::ELogState;
+using EngineZ::Log;
+
 int main()
 {
 	#ifdef NDEBUG
-		EngineZ::Log(EngineZ::ELogState::Info, "Build: Release");
+		Log(ELogState::Info, "Build: Release");
 	#else
-		EngineZ::Log(EngineZ::ELogState::Info, "Build: Debug");
+		Log(ELogState::Info, "Build: Debug");
 	#endif
+
+	Log(ELogState::Warning, "Warning Test");
+	Log(ELogState::Error, "Error Test");
 
 	EngineZ::Window MainWindow("Sandbox Game", 640, 480);
 	EngineZ::Renderer MainRenderer(MainWindow);
