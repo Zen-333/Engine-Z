@@ -24,6 +24,7 @@ namespace EngineZ
 			return;
 		}
 
+		m_bDidInitializeSuccessfully = true;
 		Log(ELogState::Info, "SDL Window created");
 	}
 

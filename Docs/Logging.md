@@ -1,24 +1,20 @@
 # Engine Z Logging
 
-Last updated: 28 November 2026
+Last updated: 29 November 2026
 
 One log function, `EngineZ::Log`, is used by the engine and the games.
 For the wider codebase, see [Architecture.md](Architecture.md).
 
 ## Using it
 
-```cpp
-#include <EngineZ/Core/Log.h>
-
-EngineZ::Log(EngineZ::ELogState::Info, "Build: Debug");
-EngineZ::Log(EngineZ::ELogState::Error, std::format("Failed to open device '{}'", DeviceName));
-```
+The function and its states are declared in [Log.h](../Engine/Source/EngineZ/Core/Log.h).
+[Main.cpp](../Games/Sandbox/Source/Main.cpp) shows how a game calls it.
 
 Each line shows who wrote it, the state, the file and the line:
 
 ```
-[Game - Info - Main.cpp - 12] Build: Debug
-[EngineZ - Error - SDLGPUDevice.cpp - 48] Failed to open device 'GPU 0'
+[Game - Info - Main.cpp - 18] Build: Debug
+[EngineZ - Error - Window.cpp - 13] No available video device
 ```
 
 * Build the text with `std::format` before the call. `Log` takes one message.
@@ -44,6 +40,6 @@ If neither folder is in the path, the label is `Unknown`. Renaming either folder
 ## Limits
 
 * Console only. No file output and no timestamps.
-* Colours work on Windows only, and only when the output is a console.
+* Colors work on Windows only, and only when the output is a console. Info is green, Warning is yellow, Error and Fatal are red. The code is in `Core/Log.cpp`.
 * Not built for threads. Lines written at the same time can be mixed together.
-* Every line is flushed straight away, so never log every frame.
+* Every line is written to the console immediately, which is slow. Logging every frame costs frame time and floods the console.

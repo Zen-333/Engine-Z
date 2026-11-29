@@ -1,11 +1,12 @@
 # Engine Z Architecture
 
-Last updated: 21 November 2026
+Last updated: 29 November 2026
 
 This document describes how the Engine Z codebase is organised and the rules it follows. 
 To build the project, see the root [README](../README.md). 
 To add code, games or libraries, see [Extending.md](Extending.md). 
 For how rendering is structured, see [Renderer.md](Renderer.md).
+For how logging works, see [Logging.md](Logging.md).
 
 ## Overview
 
@@ -17,9 +18,9 @@ SDL is vendored (copied into the repo) and built as a static library together wi
 
 Current contents:
 
-* `Core/Log`: `EngineZ::Log(std::string_view)` prints `[Engine Z] Log: <message>` and `EngineZ::LogError(std::string_view)` prints `[Engine Z] ERROR: <message>`, both to standard output.
+* `Core/Log`: `EngineZ::Log(ELogState, std::string_view)` prints one line to standard output: who wrote it (`Game` or `EngineZ`), the state, the file and the line, then the message. On Windows the line is colored by state. See [Logging.md](Logging.md).
 * `Platform/Window`: owns the SDL window and event polling. The game calls `PollEvents()` once per frame and checks `ShouldClose()`. SDL stays inside `Window.cpp`.
-* `Renderer`: `Renderer` is what games call (`BeginFrame`, `EndFrame`). It owns an `IGraphicsDevice`, an interface implemented by `Backend/SDLGPU`. Today it draws one test triangle on a cleared window every frame. See [Renderer.md](Renderer.md).
+* `Renderer`: `Renderer` is what games call (`BeginFrame`, `EndFrame`). It owns an `IGraphicsDevice`, an interface implemented by `Backend/SDLGPU`. `Renderer/Color.h` holds the `Color` type and a few named colors. Today it draws one test triangle on a cleared window every frame. See [Renderer.md](Renderer.md).
 * `ThirdParty/SDL3`: SDL 3.4.18, used by `Platform/Window` and the SDL_GPU backend.
 * `Sandbox`: a small test game that opens a window and draws a test triangle every frame.
 
@@ -34,7 +35,7 @@ Engine-Z/
     Source/EngineZ/
       Core/          logging and other foundation code
       Platform/      window and OS facing code (wraps SDL)
-      Renderer/      what games call, plus the IGraphicsDevice interface
+      Renderer/      what games call, the IGraphicsDevice interface and Color
         Backend/
           SDLGPU/    the only place SDL_GPU is used
     ThirdParty/      vendored libraries (SDL3)
@@ -94,7 +95,7 @@ The include and SDL rules above are checked on every commit by `.githooks/pre-co
 Windows is the primary platform. Linux and macOS are kept possible:
 
 * Builds go through CMake only.
-* No Win32 or other platform specific calls in engine code, except inside `Platform/`.
+* No Win32 or other platform specific calls in engine code, except inside `Platform/` and the console color code in `Core/Log.cpp`, which is guarded by `#ifdef _WIN32`.
 * Use `std::filesystem` for paths and write paths with forward slashes.
 * Any SIMD code needs a plain scalar fallback, because Apple Silicon is ARM.
 * The code stays standard C++ with no compiler extensions.

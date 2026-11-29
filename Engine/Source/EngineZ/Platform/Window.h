@@ -20,6 +20,7 @@ namespace EngineZ
 
 		void PollEvents();
 		[[nodiscard]] bool ShouldClose() const;
+		[[nodiscard]] bool DidInitializeSuccessfully() const { return m_bDidInitializeSuccessfully; }
 
 		[[nodiscard]] SDL_Window* GetSDLWindow() const { return m_pWindow; }
 
@@ -27,5 +28,6 @@ namespace EngineZ
 
 		SDL_Window* m_pWindow = nullptr;
 		bool m_bShouldClose = false;
+		bool m_bDidInitializeSuccessfully = false;
 	};
 }

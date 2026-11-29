@@ -56,7 +56,7 @@ namespace EngineZ
 			}
 		};
 
-		std::string ShaderFormatsToString(const SDL_GPUShaderFormat Format)
+		[[nodiscard]] std::string ShaderFormatsToString(const SDL_GPUShaderFormat Format)
 		{
 			std::string Result;
 
@@ -80,7 +80,7 @@ namespace EngineZ
 			return Result;
 		}
 
-		SDL_GPUShader* LoadShader(SDL_GPUDevice* Device, const std::string& FileName, SDL_GPUShaderStage Stage)
+		[[nodiscard]] SDL_GPUShader* LoadShader(SDL_GPUDevice* Device, const std::string& FileName, SDL_GPUShaderStage Stage)
 		{
 			assert(Device != nullptr && "LoadShader needs a device");
 

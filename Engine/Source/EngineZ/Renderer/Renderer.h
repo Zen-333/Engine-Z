@@ -1,12 +1,13 @@
 #pragma once
 
+#include <EngineZ/Renderer/Color.h>
 #include <EngineZ/Renderer/IGraphicsDevice.h>
+
 #include <memory>
 
 namespace EngineZ
 {
 	class Window;
-	struct Color;
 
 	class Renderer
 	{
@@ -18,6 +19,9 @@ namespace EngineZ
 		/// @return False when the graphics device could not be created. BeginFrame then returns false
 		/// and every other Renderer function does nothing.
 		[[nodiscard]] bool IsValid() const;
+
+		/// @return True when there is something to draw into.
+		/// False when the renderer is not valid, the window is minimised or the frame failed.
 		[[nodiscard]] bool BeginFrame(const Color ClearColor);
 		void EndFrame();
 

@@ -1,12 +1,12 @@
 # Engine Z Renderer
 
-Last updated: 21 November 2026
+Last updated: 29 November 2026
 
 How rendering is structured, and the rules that keep the graphics API replaceable. 
 For the wider codebase, see [Architecture.md](Architecture.md).
 
 Current state: 
-the renderer clears the window every frame and draws one coloured triangle with a shader pipeline. 
+the renderer clears the window every frame and draws one colored triangle with a shader pipeline. 
 The triangle comes from a temporary function, `DrawTestTriangle`, that goes away when real mesh types arrive.
 
 ## Layers
@@ -23,7 +23,8 @@ Game code
 | File | Job |
 |---|---|
 | `Renderer.h / .cpp` | What the game calls. Owns one `IGraphicsDevice`. |
-| `IGraphicsDevice.h` | The interface a graphics backend must implement, plus the `Color` type. |
+| `IGraphicsDevice.h` | The interface a graphics backend must implement. |
+| `Color.h` | The `Color` type, a few named colors such as `COLOR_RED`, and `MakeColorFromByte`. Header only. |
 | `IGraphicsDevice.cpp` | Holds `CreateGraphicsDevice`, the one place that decides which backend runs. |
 | `Backend/SDLGPU/SDLGPUDevice.h / .cpp` | The SDL_GPU backend. |
 
@@ -42,7 +43,7 @@ These rules are checked on every commit by `.githooks/pre-commit`.
 `SDLGPUDevice::Create` does the following, and returns `nullptr` as soon as any step fails:
 
 1. Calls `SDL_CreateGPUDevice` with SPIR-V as the only shader format, debug mode on unless `NDEBUG` is defined, and no driver name, so SDL chooses.
-2. Claims the window with `SDL_ClaimWindowForGPUDevice`. SDL starts the swapchain with SDR colour and VSync on.
+2. Claims the window with `SDL_ClaimWindowForGPUDevice`. SDL starts the swapchain with SDR color and VSync on.
 3. Logs the driver and the shader formats the device accepts.
 4. Creates the vertex buffer and uploads the triangle's vertices to it.
 5. Loads the two shaders and builds the graphics pipeline.
@@ -67,8 +68,8 @@ glslc Triangle.frag -o ../Compiled/SPIRV/Triangle.frag.spv
 
 ## The triangle
 
-* The vertex buffer holds three vertices. Each has a position (three floats) and a colour (four floats).
-* The graphics pipeline tells the GPU how to read that buffer, which two shaders to run, that the primitives are triangle lists, and that it draws into one colour target in the swapchain's format. Everything else stays at SDL's zero default: filled triangles, no culling, one sample, no depth or stencil.
+* The vertex buffer holds three vertices. Each has a position (three floats) and a color (four floats).
+* The graphics pipeline tells the GPU how to read that buffer, which two shaders to run, that the primitives are triangle lists, and that it draws into one color target in the swapchain's format. Everything else stays at SDL's zero default: filled triangles, no culling, one sample, no depth or stencil.
 * The vertices are uploaded once, through a transfer buffer and a copy pass. The transfer buffer is released afterwards.
 
 ## A frame
@@ -77,7 +78,7 @@ glslc Triangle.frag -o ../Compiled/SPIRV/Triangle.frag.spv
 
 1. Acquire a command buffer.
 2. Wait for and acquire the swapchain texture. This blocks until one is free, which paces the loop to the monitor with VSync.
-3. Begin a render pass that clears the texture to the given colour.
+3. Begin a render pass that clears the texture to the given color.
 
 `DrawTestTriangle` then binds the pipeline and the vertex buffer and draws three vertices. 
 `EndFrame` ends the render pass and submits the command buffer. 
@@ -87,6 +88,13 @@ Submitting also presents the swapchain texture, so there is no separate swap cal
 The game skips drawing and sleeps briefly so the loop does not spin. 
 `DrawTestTriangle` and `EndFrame` are safe to call anyway and do nothing. 
 See `Games/Sandbox/Source/Main.cpp` for the loop.
+
+## Color
+
+`Color` holds red, green, blue and alpha as floats, normally from 0 to 1. Alpha defaults to 1, which is opaque.
+`BeginFrame` takes the clear color.
+`MakeColorFromByte` builds a color from values from 0 to 255.
+Alpha is stored but makes nothing transparent yet, because blending is not enabled in the pipeline.
 
 ## Known limitations
 

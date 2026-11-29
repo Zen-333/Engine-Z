@@ -1,11 +1,12 @@
 #pragma once
 
+#include <EngineZ/Renderer/Color.h>
+
 #include <memory>
 
 namespace EngineZ
 {
 	class Window;
-	struct Color;
 
 	class IGraphicsDevice
 	{

@@ -7,6 +7,7 @@ Windows is the primary platform, with Linux and macOS kept possible.
 
 * [Architecture](Docs/Architecture.md): how the codebase is organised and the rules it follows.
 * [Renderer](Docs/Renderer.md): how rendering is structured.
+* [Logging](Docs/Logging.md): how the engine and the games write log lines.
 * [Extending Engine Z](Docs/Extending.md): how to add code, games and libraries.
 
 ## Building

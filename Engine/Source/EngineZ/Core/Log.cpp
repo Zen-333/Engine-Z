@@ -19,8 +19,8 @@ namespace EngineZ
 {
 	namespace
 	{
-		const std::string& GAME_FOLDER_NAME = "Games";
-		const std::string& ENGINE_FOLDER_NAME = "EngineZ";
+		constexpr std::string_view GAME_FOLDER_NAME = "Games";
+		constexpr std::string_view ENGINE_FOLDER_NAME = "EngineZ";
 		constexpr std::string_view GAME_LABEL = "Game";
 		constexpr std::string_view ENGINE_LABEL = "EngineZ";
 
@@ -31,7 +31,7 @@ namespace EngineZ
 		};
 
 		// The last matching folder wins, so a repo cloned into a folder called Games still labels engine files right
-		std::string_view GetOriginName(const std::string_view FilePath)
+		[[nodiscard]] std::string_view GetOriginName(const std::string_view FilePath)
 		{
 			namespace Fs = std::filesystem;
 			std::string_view Origin = "Unknown";
@@ -51,13 +51,13 @@ namespace EngineZ
 			return Origin;
 		}
 
-		std::string GetFileName(std::string_view FilePath)
+		[[nodiscard]] std::string GetFileName(std::string_view FilePath)
 		{
 			namespace Fs = std::filesystem;
 			return Fs::path(FilePath).filename().string();
 		}
 
-		std::string_view GetStateName(const ELogState LogState)
+		[[nodiscard]] std::string_view GetStateName(const ELogState LogState)
 		{
 			switch (LogState)
 			{
@@ -76,7 +76,7 @@ namespace EngineZ
 		}
 
 #ifdef _WIN32
-		WORD GetStateColor(const ELogState LogState)
+		[[nodiscard]] WORD GetStateColor(const ELogState LogState)
 		{
 			switch (LogState)
 			{
@@ -93,13 +93,13 @@ namespace EngineZ
 		}
 
 		// Returns the console colors from before, so ResetLogColor can put them back
-		SavedColors SetLogColor(const ELogState LogState)
+		[[nodiscard]] SavedColors SetLogColor(const ELogState LogState)
 		{
 			SavedColors Saved;
-			const HANDLE ConsoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
+			const HANDLE pConsoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
 
-			CONSOLE_SCREEN_BUFFER_INFO ConsoleInfo;
-			if(!GetConsoleScreenBufferInfo(ConsoleHandle, &ConsoleInfo))
+			CONSOLE_SCREEN_BUFFER_INFO ConsoleInfo{};
+			if(!GetConsoleScreenBufferInfo(pConsoleHandle, &ConsoleInfo))
 			{
 				// Output goes to a file or a pipe, not a console, so there is nothing to color
 				return Saved;
@@ -111,7 +111,7 @@ namespace EngineZ
 			// Keep the background the user already has, only the text color changes
 			const WORD Background = static_cast<WORD>(ConsoleInfo.wAttributes &
 				(BACKGROUND_BLUE | BACKGROUND_GREEN | BACKGROUND_RED | BACKGROUND_INTENSITY));
-			SetConsoleTextAttribute(ConsoleHandle, static_cast<WORD>(GetStateColor(LogState) | Background));
+			SetConsoleTextAttribute(pConsoleHandle, static_cast<WORD>(GetStateColor(LogState) | Background));
 
 			return Saved;
 		}
@@ -128,7 +128,7 @@ namespace EngineZ
 
 #else
 		// Colors are Windows only for now
-		SavedColors SetLogColor(const ELogState)
+		[[nodiscard]] SavedColors SetLogColor(const ELogState)
 		{
 			return SavedColors();
 		}

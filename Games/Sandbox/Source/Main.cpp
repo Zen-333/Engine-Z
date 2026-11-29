@@ -1,7 +1,7 @@
 #include <EngineZ/Core/Log.h>
 #include <EngineZ/Platform/Window.h>
-#include <EngineZ/Renderer/Renderer.h>
 #include <EngineZ/Renderer/Color.h>
+#include <EngineZ/Renderer/Renderer.h>
 
 #include <chrono>
 #include <thread>
@@ -19,6 +19,11 @@ int main()
 #endif
 
 	EngineZ::Window MainWindow("Sandbox Game", 640, 480);
+	if(MainWindow.DidInitializeSuccessfully() == false)
+	{
+		return 1;
+	}
+
 	EngineZ::Renderer MainRenderer(MainWindow);
 
 	if(!MainRenderer.IsValid())
