@@ -6,7 +6,7 @@
 namespace EngineZ
 {
 	class Window;
-	struct Colour;
+	struct Color;
 
 	class Renderer
 	{
@@ -18,7 +18,7 @@ namespace EngineZ
 		/// @return False when the graphics device could not be created. BeginFrame then returns false
 		/// and every other Renderer function does nothing.
 		[[nodiscard]] bool IsValid() const;
-		[[nodiscard]] bool BeginFrame(const Colour ClearColour);
+		[[nodiscard]] bool BeginFrame(const Color ClearColor);
 		void EndFrame();
 
 		void DrawTestTriangle();

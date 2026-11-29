@@ -24,7 +24,7 @@ namespace EngineZ
 		constexpr std::string_view GAME_LABEL = "Game";
 		constexpr std::string_view ENGINE_LABEL = "EngineZ";
 
-		struct SavedColours
+		struct SavedColors
 		{
 			bool IsSaved = false;
 			unsigned short Attributes = 0;
@@ -76,7 +76,7 @@ namespace EngineZ
 		}
 
 #ifdef _WIN32
-		WORD GetStateColour(const ELogState LogState)
+		WORD GetStateColor(const ELogState LogState)
 		{
 			switch (LogState)
 			{
@@ -92,31 +92,31 @@ namespace EngineZ
 			return static_cast<WORD>(FOREGROUND_RED | FOREGROUND_GREEN | FOREGROUND_BLUE);
 		}
 
-		// Returns the console colours from before, so ResetLogColor can put them back
-		SavedColours SetLogColour(const ELogState LogState)
+		// Returns the console colors from before, so ResetLogColor can put them back
+		SavedColors SetLogColor(const ELogState LogState)
 		{
-			SavedColours Saved;
+			SavedColors Saved;
 			const HANDLE ConsoleHandle = GetStdHandle(STD_OUTPUT_HANDLE);
 
 			CONSOLE_SCREEN_BUFFER_INFO ConsoleInfo;
 			if(!GetConsoleScreenBufferInfo(ConsoleHandle, &ConsoleInfo))
 			{
-				// Output goes to a file or a pipe, not a console, so there is nothing to colour
+				// Output goes to a file or a pipe, not a console, so there is nothing to color
 				return Saved;
 			}
 
 			Saved.IsSaved = true;
 			Saved.Attributes = ConsoleInfo.wAttributes;
 
-			// Keep the background the user already has, only the text colour changes
+			// Keep the background the user already has, only the text color changes
 			const WORD Background = static_cast<WORD>(ConsoleInfo.wAttributes &
 				(BACKGROUND_BLUE | BACKGROUND_GREEN | BACKGROUND_RED | BACKGROUND_INTENSITY));
-			SetConsoleTextAttribute(ConsoleHandle, static_cast<WORD>(GetStateColour(LogState) | Background));
+			SetConsoleTextAttribute(ConsoleHandle, static_cast<WORD>(GetStateColor(LogState) | Background));
 
 			return Saved;
 		}
 
-		void ResetLogColour(const SavedColours& Saved)
+		void ResetLogColor(const SavedColors& Saved)
 		{
 			if(!Saved.IsSaved)
 			{
@@ -127,13 +127,13 @@ namespace EngineZ
 		}
 
 #else
-		// Colours are Windows only for now
-		SavedColours SetLogColour(const ELogState)
+		// Colors are Windows only for now
+		SavedColors SetLogColor(const ELogState)
 		{
-			return SavedColours();
+			return SavedColors();
 		}
 
-		void ResetLogColour(const SavedColours&)
+		void ResetLogColor(const SavedColors&)
 		{
 		}
 #endif
@@ -142,12 +142,10 @@ namespace EngineZ
 
 	void Log(const ELogState LogState, const std::string_view Message, const std::source_location& Location)
 	{
-		const SavedColours Saved = SetLogColour(LogState);
+		const SavedColors Saved = SetLogColor(LogState);
 		const std::string FileName = GetFileName(Location.file_name());
 		const std::string_view OriginFolder = GetOriginName(Location.file_name());
 		const std::string_view State = GetStateName(LogState);
-
-		SetLogColour(LogState);
 
 		std::cout << "[" << OriginFolder << " - " <<
 			State << " - " <<
@@ -155,7 +153,7 @@ namespace EngineZ
 			Location.line() << "] " <<
 			Message << std::endl;
 
-		ResetLogColour(Saved);
+		ResetLogColor(Saved);
 
 	}
 }

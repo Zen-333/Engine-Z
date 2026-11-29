@@ -11,7 +11,6 @@ namespace EngineZ
 		Warning,
 		Error,
 		Fatal
-
 	};
 
 	/// Writes one line to the console: who wrote it, the state, the file, the line and the message.

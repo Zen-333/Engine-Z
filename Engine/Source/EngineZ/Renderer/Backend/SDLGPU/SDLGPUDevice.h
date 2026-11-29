@@ -3,8 +3,6 @@
 #include <EngineZ/Renderer/IGraphicsDevice.h>
 #include <memory>
 
-struct Colour;
-
 struct SDL_Window;
 struct SDL_GPUDevice;
 struct SDL_GPUCommandBuffer;
@@ -15,6 +13,7 @@ struct SDL_GPUGraphicsPipeline;
 
 namespace EngineZ
 {
+
 	class SDLGPUDevice final : public IGraphicsDevice
 	{
 	public:
@@ -30,7 +29,7 @@ namespace EngineZ
 
 		// ---- OVERRIDES ----
 
-		[[nodiscard]] bool BeginFrame(const Colour ClearColour) override;
+		[[nodiscard]] bool BeginFrame(const Color ClearColor) override;
 		void EndFrame() override;
 		void DrawTestTriangle() override;
 
