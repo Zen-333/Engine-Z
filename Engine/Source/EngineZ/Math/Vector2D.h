@@ -11,6 +11,19 @@ namespace EngineZ
 		Vector2D();
 		Vector2D(float XValue, float YValue);
 
+		bool operator==(const Vector2D& OtherVector) const;
+		bool operator!=(const Vector2D& OtherVector) const;
+
+		Vector2D operator-() const;
+		Vector2D operator*(float Scale) const;
+		Vector2D operator/(float Scale) const;
+		Vector2D& operator*=(float Scale);
+		Vector2D& operator/=(float Scale);
+		Vector2D operator-(const Vector2D& OtherVector) const;
+		Vector2D operator+(const Vector2D& OtherVector) const;
+		Vector2D operator-=(const Vector2D& OtherVector);
+		Vector2D operator+=(const Vector2D& OtherVector);
+
 		float GetX() const { return m_X; };
 		float GetY() const { return m_Y; };
 
