@@ -35,10 +35,12 @@ namespace EngineZ
 		Vector2D& operator-=(const Vector2D& OtherVector);
 		Vector2D& operator+=(const Vector2D& OtherVector);
 
+		[[nodiscard]] bool AreAlmostEqual(const Vector2D& OtherVector, const float Tolerance) const;
+
 		// ---- GETTERS & SETTERS ----
 
-		[[nodiscard]] constexpr float GetValueX() const { return m_X; }
-		[[nodiscard]] constexpr float GetValueY() const { return m_Y; }
+		[[nodiscard]] constexpr float GetX() const { return m_X; }
+		[[nodiscard]] constexpr float GetY() const { return m_Y; }
 
 		void SetValueX(const float NewX) { m_X = NewX; }
 		void SetValueY(const float NewY) { m_Y = NewY; }
@@ -72,7 +74,7 @@ namespace EngineZ
 
 	inline bool Vector2D::operator==(const Vector2D& OtherVector) const
 	{
-		return Math::AreFloatsEqual(m_X, OtherVector.m_X) && Math::AreFloatsEqual(m_Y, OtherVector.m_Y);
+		return m_X == OtherVector.m_X && m_Y == OtherVector.m_Y;
 	}
 
 	inline Vector2D Vector2D::operator-() const
@@ -133,6 +135,11 @@ namespace EngineZ
 		m_Y += OtherVector.m_Y;
 
 		return *this;
+	}
+
+	inline bool Vector2D::AreAlmostEqual(const Vector2D& OtherVector, const float Tolerance) const
+	{
+		return std::abs(m_X - OtherVector.m_X) <= Tolerance && std::abs(m_Y - OtherVector.m_Y) <= Tolerance;
 	}
 
 	// ---- FUNCTIONALITY ----

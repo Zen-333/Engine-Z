@@ -1,6 +1,6 @@
 #pragma once
 
-#include <EngineZ/Renderer/Color.h>
+#include <EngineZ/Renderer/Types/Color.h>
 
 #include <memory>
 

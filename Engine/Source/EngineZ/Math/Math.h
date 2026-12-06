@@ -14,5 +14,6 @@ namespace EngineZ
 		{
 			return std::abs(A - B) <= FLOAT_TOLERANCE;
 		}
+
 	}
 }

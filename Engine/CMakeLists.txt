@@ -7,7 +7,7 @@ add_library(EngineZ STATIC								# Build a bundle of compiled code
 	Source/EngineZ/Renderer/IGraphicsDevice.cpp
 	Source/EngineZ/Renderer/Renderer.cpp 
 	 
-	)
+	 "Source/EngineZ/Renderer/Types/Vertex2D.h")
 
 target_include_directories(EngineZ PUBLIC Source)       # Let #include <EngineZ/...> find our headers
 target_link_libraries(EngineZ PRIVATE SDL3::SDL3)       # Engine uses SDL internally

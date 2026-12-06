@@ -1,6 +1,6 @@
 #include <EngineZ/Renderer/Renderer.h>
 
-#include <EngineZ/Renderer/Color.h>
+#include <EngineZ/Renderer/Types/Color.h>
 
 namespace EngineZ
 {

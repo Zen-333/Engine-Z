@@ -2,7 +2,7 @@
 
 #include <EngineZ/Core/Log.h>
 #include <EngineZ/Platform/Window.h>
-#include <EngineZ/Renderer/Color.h>
+#include <EngineZ/Renderer/Types/Color.h>
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_gpu.h>

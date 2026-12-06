@@ -1,6 +1,6 @@
 #include <EngineZ/Core/Log.h>
 #include <EngineZ/Platform/Window.h>
-#include <EngineZ/Renderer/Color.h>
+#include <EngineZ/Renderer/Types/Color.h>
 #include <EngineZ/Renderer/Renderer.h>
 
 #include <chrono>
