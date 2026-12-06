@@ -6,7 +6,7 @@ add_library(EngineZ STATIC								# Build a bundle of compiled code
 	Source/EngineZ/Renderer/Backend/SDLGPU/SDLGPUDevice.cpp 
 	Source/EngineZ/Renderer/IGraphicsDevice.cpp
 	Source/EngineZ/Renderer/Renderer.cpp 
-	Source/EngineZ/Math/Vector2D.cpp 
+	 
 	)
 
 target_include_directories(EngineZ PUBLIC Source)       # Let #include <EngineZ/...> find our headers

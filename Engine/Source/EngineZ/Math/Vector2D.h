@@ -2,6 +2,9 @@
 
 #include <EngineZ/Math/Math.h>
 
+#include <cassert>
+#include <cmath>
+
 namespace EngineZ
 {
 	class Vector2D final
@@ -21,13 +24,13 @@ namespace EngineZ
 
 		[[nodiscard]] Vector2D operator-() const;
 		[[nodiscard]] Vector2D operator*(const float Scale) const;
-		/// Dividing by zero is not checked. The result holds infinity or NaN.
+		/// Dividing by zero asserts in Debug. In Release the result holds infinity or NaN.
 		[[nodiscard]] Vector2D operator/(const float Scale) const;
 		[[nodiscard]] Vector2D operator-(const Vector2D& OtherVector) const;
 		[[nodiscard]] Vector2D operator+(const Vector2D& OtherVector) const;
 
 		Vector2D& operator*=(const float Scale);
-		/// Dividing by zero is not checked. The result holds infinity or NaN.
+		/// Dividing by zero asserts in Debug. In Release the result holds infinity or NaN.
 		Vector2D& operator/=(const float Scale);
 		Vector2D& operator-=(const Vector2D& OtherVector);
 		Vector2D& operator+=(const Vector2D& OtherVector);
@@ -42,6 +45,15 @@ namespace EngineZ
 
 		// ---- FUNCTIONALITY ----
 
+		[[nodiscard]] float Magnitude() const;
+		[[nodiscard]] float MagnitudeSquared() const;
+
+		[[nodiscard]] float Distance(const Vector2D& OtherVector) const;
+
+		/// Changes this vector to length 1. A zero vector stays zero.
+		Vector2D& Normalize();
+		/// Returns a copy with length 1 and leaves this vector alone. A zero vector gives zero.
+		[[nodiscard]] Vector2D GetSafeNormal() const;
 
 	private:
 
@@ -75,6 +87,7 @@ namespace EngineZ
 
 	inline Vector2D Vector2D::operator/(const float Scale) const
 	{
+		assert(Scale != 0.0f);
 		return Vector2D(m_X / Scale, m_Y / Scale);
 	}
 
@@ -98,6 +111,8 @@ namespace EngineZ
 
 	inline Vector2D& Vector2D::operator/=(const float Scale)
 	{
+		assert(Scale != 0.0f);
+
 		m_X /= Scale;
 		m_Y /= Scale;
 
@@ -118,6 +133,45 @@ namespace EngineZ
 		m_Y += OtherVector.m_Y;
 
 		return *this;
+	}
+
+	// ---- FUNCTIONALITY ----
+
+	inline float Vector2D::Magnitude() const
+	{
+		return std::sqrt(MagnitudeSquared());
+	}
+
+	inline float Vector2D::MagnitudeSquared() const
+	{
+		return (m_X * m_X) + (m_Y * m_Y);
+	}
+
+	inline float Vector2D::Distance(const Vector2D& OtherVector) const
+	{
+		return (OtherVector - *this).Magnitude();
+	}
+
+	inline Vector2D& Vector2D::Normalize()
+	{
+		const float Length = Magnitude();
+
+		if (Length == 0.0f)
+		{
+			return *this;
+		}
+
+		m_X /= Length;
+		m_Y /= Length;
+
+		return *this;
+	}
+
+	inline Vector2D Vector2D::GetSafeNormal() const
+	{
+		Vector2D Result = *this;
+
+		return Result.Normalize();
 	}
 
 	inline constexpr Vector2D Vector2D::ZERO{};
