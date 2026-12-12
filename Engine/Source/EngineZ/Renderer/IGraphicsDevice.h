@@ -2,11 +2,14 @@
 
 #include <EngineZ/Renderer/Types/Color.h>
 
+#include <cstdint>
 #include <memory>
 
 namespace EngineZ
 {
 	class Window;
+
+	inline constexpr std::uint32_t MAX_VERTICES = 65536;
 
 	class IGraphicsDevice
 	{
@@ -19,6 +22,7 @@ namespace EngineZ
 		[[nodiscard]] virtual bool BeginFrame(const Color ClearColor) = 0;
 		virtual void EndFrame() = 0;
 		virtual void DrawTestTriangle() = 0;
+
 	};
 
 	/// @return The device for the chosen backend, or nullptr if it could not be created. The reason is logged.

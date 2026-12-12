@@ -3,6 +3,7 @@
 #include <EngineZ/Renderer/Types/Color.h>
 #include <EngineZ/Renderer/IGraphicsDevice.h>
 
+#include <cstdint>
 #include <memory>
 
 namespace EngineZ
@@ -25,9 +26,14 @@ namespace EngineZ
 		[[nodiscard]] bool BeginFrame(const Color ClearColor);
 		void EndFrame();
 
+		/// @note Does nothing when the renderer is not valid. Over MAX_VERTICES in one frame it logs a warning once
+		/// and skips the extra triangles.
 		void DrawTestTriangle();
 
 	private:
+
+		std::uint32_t m_VerticesToDraw = 0;
+		bool m_bDidShowVerticesWarning = false;
 
 		std::unique_ptr<IGraphicsDevice> m_pDevice;
 	};

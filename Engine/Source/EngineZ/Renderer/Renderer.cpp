@@ -1,6 +1,9 @@
 #include <EngineZ/Renderer/Renderer.h>
 
+#include <EngineZ/Core/Log.h>
 #include <EngineZ/Renderer/Types/Color.h>
+
+#include <format>
 
 namespace EngineZ
 {
@@ -29,12 +32,23 @@ namespace EngineZ
 		{
 			m_pDevice->EndFrame();
 		}
+		m_VerticesToDraw = 0;
 	}
 
 	void Renderer::DrawTestTriangle()
 	{
 		if(m_pDevice != nullptr)
 		{
+			if(m_VerticesToDraw + 3 > MAX_VERTICES)
+			{
+				if(!m_bDidShowVerticesWarning)
+				{
+					m_bDidShowVerticesWarning = true;
+					Log(ELogState::Warning, std::format("Vertex limit of {} reached, extra shapes are skipped", MAX_VERTICES));
+				}
+				return;
+			}
+			m_VerticesToDraw += 3;
 			m_pDevice->DrawTestTriangle();
 		}
 	}
