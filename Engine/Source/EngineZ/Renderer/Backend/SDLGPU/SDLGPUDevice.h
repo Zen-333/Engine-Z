@@ -1,6 +1,8 @@
 #pragma once
 
 #include <EngineZ/Renderer/IGraphicsDevice.h>
+#include <EngineZ/Renderer/Types/Color.h>
+
 #include <memory>
 
 struct SDL_Window;
@@ -10,6 +12,7 @@ struct SDL_GPURenderPass;
 struct SDL_GPUBuffer;
 struct SDL_GPUTransferBuffer;
 struct SDL_GPUGraphicsPipeline;
+struct SDL_GPUTexture;
 
 namespace EngineZ
 {
@@ -46,6 +49,10 @@ namespace EngineZ
 		[[nodiscard]] bool CreateVertexBuffer();
 		[[nodiscard]] bool CreatePipeline();
 
+		bool m_bDrawTriangleRequested = false;
+
+		Color m_ClearColor = COLOR_WHITE;
+
 		SDL_GPUDevice* m_pDevice = nullptr;
 		SDL_Window* m_pWindow = nullptr;
 		SDL_GPUCommandBuffer* m_pCommandBuffer = nullptr;
@@ -53,5 +60,7 @@ namespace EngineZ
 		SDL_GPUBuffer* m_pVertexBuffer = nullptr;
 		SDL_GPUTransferBuffer* m_pTransferBuffer = nullptr;
 		SDL_GPUGraphicsPipeline* m_pGraphicsPipeline = nullptr;
+		SDL_GPUTexture* m_pSwapChainTexture = nullptr;
+
 	};
 }

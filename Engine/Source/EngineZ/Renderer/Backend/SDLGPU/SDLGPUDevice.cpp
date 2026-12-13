@@ -2,7 +2,6 @@
 
 #include <EngineZ/Core/Log.h>
 #include <EngineZ/Platform/Window.h>
-#include <EngineZ/Renderer/Types/Color.h>
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_gpu.h>
@@ -164,6 +163,10 @@ namespace EngineZ
 
 		// No projection yet, so anything drawn stretches with the window until the engine has its own matrix maths.
 
+		m_bDrawTriangleRequested = false;
+		m_ClearColor = ClearColor;
+		m_pSwapChainTexture = nullptr;
+
 		m_pCommandBuffer = SDL_AcquireGPUCommandBuffer(m_pDevice);
 
 		if(m_pCommandBuffer == nullptr)
@@ -172,73 +175,81 @@ namespace EngineZ
 			return false;
 		}
 
-		SDL_GPUTexture* pSwapChainTexture = nullptr;
 		Uint32 Width = 0;
 		Uint32 Height = 0;
 
-		if(!SDL_WaitAndAcquireGPUSwapchainTexture(m_pCommandBuffer, m_pWindow, &pSwapChainTexture, &Width, &Height))
+		if(!SDL_WaitAndAcquireGPUSwapchainTexture(m_pCommandBuffer, m_pWindow, &m_pSwapChainTexture, &Width, &Height))
 		{
 			Log(ELogState::Error, SDL_GetError());
 			SDL_SubmitGPUCommandBuffer(m_pCommandBuffer);
 			m_pCommandBuffer = nullptr;
+			m_pSwapChainTexture = nullptr;
 			return false;
 		}
 
-		if(pSwapChainTexture == nullptr)
+		if(m_pSwapChainTexture == nullptr)
 		{
 			SDL_SubmitGPUCommandBuffer(m_pCommandBuffer);
 			m_pCommandBuffer = nullptr;
 			return false;
 		}
 
-		SDL_GPUColorTargetInfo ColorTargetInfo{};
-		ColorTargetInfo.clear_color = { ClearColor.R, ClearColor.G, ClearColor.B, ClearColor.A };
-		ColorTargetInfo.load_op = SDL_GPU_LOADOP_CLEAR;
-		ColorTargetInfo.store_op = SDL_GPU_STOREOP_STORE;
-		ColorTargetInfo.texture = pSwapChainTexture;
-
-		m_pRenderPass = SDL_BeginGPURenderPass(m_pCommandBuffer, &ColorTargetInfo, 1, nullptr);
-
-		if(m_pRenderPass == nullptr)
-		{
-			Log(ELogState::Error, SDL_GetError());
-			SDL_SubmitGPUCommandBuffer(m_pCommandBuffer);
-			m_pCommandBuffer = nullptr;
-			return false;
-		}
 		return true;
 	}
 
 	void SDLGPUDevice::EndFrame()
 	{
-		if(m_pRenderPass == nullptr)
+		if(m_pCommandBuffer == nullptr)
 		{
 			return;
 		}
 
-		SDL_EndGPURenderPass(m_pRenderPass);
+		SDL_GPUColorTargetInfo ColorTargetInfo{};
+		ColorTargetInfo.clear_color = { m_ClearColor.R, m_ClearColor.G, m_ClearColor.B, m_ClearColor.A };
+		ColorTargetInfo.load_op = SDL_GPU_LOADOP_CLEAR;
+		ColorTargetInfo.store_op = SDL_GPU_STOREOP_STORE;
+		ColorTargetInfo.texture = m_pSwapChainTexture;
+
+		m_pRenderPass = SDL_BeginGPURenderPass(m_pCommandBuffer, &ColorTargetInfo, 1, nullptr);
+
+		if (m_pRenderPass != nullptr)
+		{
+			if (m_bDrawTriangleRequested)
+			{
+				SDL_BindGPUGraphicsPipeline(m_pRenderPass, m_pGraphicsPipeline);
+
+				SDL_GPUBufferBinding BufferBinding{};
+				BufferBinding.buffer = m_pVertexBuffer;
+				BufferBinding.offset = 0;
+
+				SDL_BindGPUVertexBuffers(m_pRenderPass, 0, &BufferBinding, 1);
+				SDL_DrawGPUPrimitives(m_pRenderPass, TRIANGLE_VERTEX_COUNT, 1, 0, 0);
+			}
+
+			SDL_EndGPURenderPass(m_pRenderPass);
+
+		}
+		else
+		{
+			Log(ELogState::Error, SDL_GetError());
+		}
+
 		SDL_SubmitGPUCommandBuffer(m_pCommandBuffer);
 
 		m_pRenderPass = nullptr;
 		m_pCommandBuffer = nullptr;
+		m_pSwapChainTexture = nullptr;
+		m_bDrawTriangleRequested = false;
 	}
 
 	void SDLGPUDevice::DrawTestTriangle()
 	{
-		if(m_pRenderPass == nullptr || m_pGraphicsPipeline == nullptr)
+		if(m_pCommandBuffer == nullptr || m_pGraphicsPipeline == nullptr)
 		{
 			return;
 		}
-	
-		SDL_BindGPUGraphicsPipeline(m_pRenderPass, m_pGraphicsPipeline);
 
-		SDL_GPUBufferBinding BufferBinding{};
-		BufferBinding.buffer = m_pVertexBuffer;
-		BufferBinding.offset = 0;
-
-		SDL_BindGPUVertexBuffers(m_pRenderPass, 0, &BufferBinding, 1);
-		SDL_DrawGPUPrimitives(m_pRenderPass, TRIANGLE_VERTEX_COUNT, 1, 0, 0);
-
+		m_bDrawTriangleRequested = true;
 	}
 
 	// ---- ACTIONS ----
