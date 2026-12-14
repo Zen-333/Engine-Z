@@ -8,6 +8,8 @@
 namespace EngineZ
 {
 	class Window;
+	class Vector2D;
+	struct Color;
 
 	inline constexpr std::uint32_t MAX_VERTICES = 65536;
 
@@ -21,7 +23,7 @@ namespace EngineZ
 		/// @note When this returns false, EndFrame is still safe to call and does nothing.
 		[[nodiscard]] virtual bool BeginFrame(const Color ClearColor) = 0;
 		virtual void EndFrame() = 0;
-		virtual void DrawTestTriangle() = 0;
+		virtual void DrawTriangle(Vector2D A, Vector2D B, Vector2D C, Color TriangleColor) = 0;
 
 	};
 

@@ -1,6 +1,7 @@
 #include <EngineZ/Renderer/Backend/SDLGPU/SDLGPUDevice.h>
 
 #include <EngineZ/Core/Log.h>
+#include <EngineZ/Math/Vector2D.h>
 #include <EngineZ/Platform/Window.h>
 
 #include <SDL3/SDL.h>
@@ -242,7 +243,7 @@ namespace EngineZ
 		m_bDrawTriangleRequested = false;
 	}
 
-	void SDLGPUDevice::DrawTestTriangle()
+	void SDLGPUDevice::DrawTriangle(Vector2D A, Vector2D B, Vector2D C, Color TriangleColor)
 	{
 		if(m_pCommandBuffer == nullptr || m_pGraphicsPipeline == nullptr)
 		{

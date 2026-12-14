@@ -2,12 +2,15 @@
 #include <EngineZ/Platform/Window.h>
 #include <EngineZ/Renderer/Types/Color.h>
 #include <EngineZ/Renderer/Renderer.h>
+#include <EngineZ/Math/Vector2D.h>
 
 #include <chrono>
 #include <thread>
 
 using EngineZ::ELogState;
 using EngineZ::Log;
+using EngineZ::Color;
+using EngineZ::Vector2D;
 
 int main()
 {
@@ -31,6 +34,12 @@ int main()
 		return 1;
 	}
 
+	Vector2D TopVector;
+	Vector2D RightVector;
+	Vector2D LeftVector;
+
+	Color TriangleColor;
+
 	while(!MainWindow.ShouldClose())
 	{
 		MainWindow.PollEvents();
@@ -38,7 +47,7 @@ int main()
 		{
 			std::this_thread::sleep_for(std::chrono::milliseconds(16));
 		}
-		MainRenderer.DrawTestTriangle();
+		MainRenderer.DrawTriangle(TopVector, RightVector, LeftVector, TriangleColor);
 		MainRenderer.EndFrame();
 	}
 }

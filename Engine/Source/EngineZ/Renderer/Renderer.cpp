@@ -2,6 +2,7 @@
 
 #include <EngineZ/Core/Log.h>
 #include <EngineZ/Renderer/Types/Color.h>
+#include <EngineZ/Math/Vector2D.h>
 
 #include <format>
 
@@ -35,7 +36,7 @@ namespace EngineZ
 		m_VerticesToDraw = 0;
 	}
 
-	void Renderer::DrawTestTriangle()
+	void Renderer::DrawTriangle(Vector2D A, Vector2D B, Vector2D C, Color TriangleColor)
 	{
 		if(m_pDevice != nullptr)
 		{
@@ -49,7 +50,7 @@ namespace EngineZ
 				return;
 			}
 			m_VerticesToDraw += 3;
-			m_pDevice->DrawTestTriangle();
+			m_pDevice->DrawTriangle(A, B, C, TriangleColor);
 		}
 	}
 }

@@ -9,6 +9,8 @@
 namespace EngineZ
 {
 	class Window;
+	class Vector2D;
+	struct Color;
 
 	class Renderer
 	{
@@ -28,7 +30,7 @@ namespace EngineZ
 
 		/// @note Does nothing when the renderer is not valid. Over MAX_VERTICES in one frame it logs a warning once
 		/// and skips the extra triangles.
-		void DrawTestTriangle();
+		void DrawTriangle(Vector2D A, Vector2D B, Vector2D C, Color TriangleColor);
 
 	private:
 

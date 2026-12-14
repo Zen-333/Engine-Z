@@ -17,6 +17,9 @@ struct SDL_GPUTexture;
 namespace EngineZ
 {
 
+	class Vector2D;
+	struct Color;
+
 	class SDLGPUDevice final : public IGraphicsDevice
 	{
 	public:
@@ -34,7 +37,7 @@ namespace EngineZ
 
 		[[nodiscard]] bool BeginFrame(const Color ClearColor) override;
 		void EndFrame() override;
-		void DrawTestTriangle() override;
+		void DrawTriangle(Vector2D A, Vector2D B, Vector2D C, Color TriangleColor) override;
 
 		// ---- ACTIONS ----
 
